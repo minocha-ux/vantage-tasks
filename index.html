@@ -1164,6 +1164,11 @@ body[data-density="roomy"] .card-meta { margin-top: 9px; }
 <script>
 // ── XSS Prevention (DOMPurify Monkey-patch) ───────────────────────────────
 if (window.DOMPurify) {
+  DOMPurify.addHook('uponSanitizeAttribute', function(node, data) {
+    if (data.attrName && data.attrName.startsWith('on')) {
+      data.keepAttr = true;
+    }
+  });
   const originalInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   Object.defineProperty(Element.prototype, 'innerHTML', {
     set(value) {
@@ -1202,14 +1207,14 @@ let state = (() => {
     labelArchived: {},
     nextId: 10,
     tasks: [
-      { id: 1, title: 'Implement recurring tasks', colId: 'done', labels: ['Frontend'], category: 'Feature', description: 'Allow tasks to repeat daily or weekly.', done: true, completedAt: new Date(today.getTime() - 86400000*2).toISOString(), dueDate: d(-2), subtasks: [], discussWith: ['Akul'] },
+      { id: 1, title: 'Implement recurring tasks', colId: 'done', labels: ['Frontend'], category: 'Feature', description: 'Allow tasks to repeat daily or weekly.', done: true, completedAt: new Date(today.getTime() - 86400000*2).toISOString(), dueDate: d(-2), subtasks: [], discussWith: ['Alex'] },
       { id: 2, title: 'Fix mobile layout on calendar', colId: 'done', labels: ['Bug', 'Frontend'], category: 'Fix', description: 'Grid overflows on screens < 500px.', done: true, completedAt: new Date(today.getTime() - 86400000*4).toISOString(), dueDate: d(-5), subtasks: [], discussWith: [] },
-      { id: 3, title: 'Add DOMPurify for XSS protection', colId: 'done', labels: ['Security'], category: 'Tech Debt', description: 'Ensure all innerHTML is sanitized.', done: true, completedAt: new Date(today.getTime() - 86400000*1).toISOString(), dueDate: d(-1), subtasks: [], discussWith: [] },
-      { id: 4, title: 'Build Metrics Dashboard', colId: 'inprogress', labels: ['Frontend'], category: 'Feature', description: 'Show task completion over the last 7 days.', done: false, dueDate: d(0), priority: 3, subtasks: [{text: 'Chart CSS layout', done: true}, {text: 'Data aggregation logic', done: false}], discussWith: ['Akul', 'Alice'] },
-      { id: 5, title: 'Review PR for User Auth', colId: 'todo', labels: ['Backend'], category: 'Review', description: '', done: false, dueDate: d(1), subtasks: [], discussWith: [] },
+      { id: 3, title: 'Add DOMPurify for XSS protection', colId: 'done', labels: ['Security'], category: 'Tech Debt', description: 'Ensure all innerHTML is sanitized.', done: true, completedAt: new Date(today.getTime() - 86400000*1).toISOString(), dueDate: d(-1), subtasks: [{text: 'Import library', done: true, dueDate: d(-2)}, {text: 'Sanitize inputs', done: true, dueDate: d(-1)}], discussWith: [] },
+      { id: 4, title: 'Build Metrics Dashboard', colId: 'inprogress', labels: ['Frontend'], category: 'Feature', description: 'Show task completion over the last 7 days.', done: false, dueDate: d(2), priority: 3, subtasks: [{text: 'Chart CSS layout', done: true, dueDate: d(-1)}, {text: 'Data aggregation logic', done: false, dueDate: d(0)}, {text: 'Testing', done: false, dueDate: d(2)}], discussWith: ['Alex', 'Alice'] },
+      { id: 5, title: 'Review PR for User Auth', colId: 'todo', labels: ['Backend'], category: 'Review', description: '', done: false, dueDate: d(1), subtasks: [{text: 'Review JWT logic', done: false, dueDate: d(0)}, {text: 'Test edge cases', done: false, dueDate: d(1)}], discussWith: ['Jordan'] },
       { id: 6, title: 'Update dependencies', colId: 'todo', labels: [], category: 'Maintenance', description: 'Bump npm packages to latest versions.', done: false, dueDate: d(-1), priority: 1, subtasks: [], discussWith: [] },
       { id: 7, title: 'Daily standup notes', colId: 'todo', labels: [], category: 'Routine', description: '', done: false, dueDate: d(0), recurrence: 'daily', subtasks: [], discussWith: [] },
-      { id: 8, title: 'Design new landing page', colId: 'backlog', labels: ['Design'], category: 'UX', description: 'Create Figma mocks for the new hero section.', done: false, dueDate: d(7), subtasks: [], discussWith: [] }
+      { id: 8, title: 'Design new landing page', colId: 'backlog', labels: ['Design'], category: 'UX', description: 'Create Figma mocks for the new hero section.', done: false, dueDate: d(7), subtasks: [{text: 'Wireframes', done: false, dueDate: d(4)}, {text: 'High-fidelity mocks', done: false, dueDate: d(6)}, {text: 'Export assets', done: false, dueDate: d(7)}], discussWith: ['Taylor'] }
     ]
   };
 })();
