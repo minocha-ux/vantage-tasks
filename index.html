@@ -1154,6 +1154,10 @@ body[data-density="roomy"] .card-meta { margin-top: 9px; }
         <button style="background:var(--bg-app); border:1px solid var(--divider); padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;" onclick="showChangelog()">Changelog</button>
       </div>
     </div>
+    <div class="tweak-sec" style="margin-top:10px;">
+      <span class="tweak-sec-label">Demo Settings</span>
+      <button style="width:100%; background:var(--red); color:white; border:none; padding:6px; border-radius:4px; font-size:12px; cursor:pointer;" onclick="if(confirm('Are you sure you want to clear all data and start fresh?')){localStorage.removeItem('vantage_shared_board_v1');location.reload();}">Reset to Empty Board</button>
+    </div>
   </div>
 </div>
 
@@ -1178,8 +1182,36 @@ const COLORS = ['#5b6af9','#e67e22','#27ae60','#e74c3c','#8e44ad','#16a085','#d3
 
 // ── State ──────────────────────────────────────────────────────────────────
 let state = (() => {
-  try { const s = JSON.parse(localStorage.getItem('vantage_shared_board_v1')); if (s && s.tasks) return s; } catch(e) {}
-  return { columns: [{ id:'todo', title:'To Do' },{ id:'inprogress', title:'In Progress' },{ id:'done', title:'Done' }], tasks:[], labels:{}, labelArchived:{}, nextId:1 };
+  try { const s = JSON.parse(localStorage.getItem('vantage_shared_board_v1')); if (s && s.tasks && s.tasks.length > 0) return s; } catch(e) {}
+  
+  // Demo Data for Portfolio
+  const today = new Date();
+  const d = (offset) => {
+    let nd = new Date(today); nd.setDate(today.getDate() + offset);
+    return nd.toISOString().slice(0, 10);
+  };
+  
+  return {
+    columns: [
+      { id: 'backlog', title: 'Backlog' },
+      { id: 'todo', title: 'To Do' },
+      { id: 'inprogress', title: 'In Progress' },
+      { id: 'done', title: 'Done' }
+    ],
+    labels: { 'Frontend': '#5b6af9', 'Backend': '#e67e22', 'Bug': '#e74c3c', 'Design': '#8e44ad', 'Urgent': '#c0392b' },
+    labelArchived: {},
+    nextId: 10,
+    tasks: [
+      { id: 1, title: 'Implement recurring tasks', colId: 'done', labels: ['Frontend'], category: 'Feature', description: 'Allow tasks to repeat daily or weekly.', done: true, completedAt: new Date(today.getTime() - 86400000*2).toISOString(), dueDate: d(-2), subtasks: [], discussWith: ['Akul'] },
+      { id: 2, title: 'Fix mobile layout on calendar', colId: 'done', labels: ['Bug', 'Frontend'], category: 'Fix', description: 'Grid overflows on screens < 500px.', done: true, completedAt: new Date(today.getTime() - 86400000*4).toISOString(), dueDate: d(-5), subtasks: [], discussWith: [] },
+      { id: 3, title: 'Add DOMPurify for XSS protection', colId: 'done', labels: ['Security'], category: 'Tech Debt', description: 'Ensure all innerHTML is sanitized.', done: true, completedAt: new Date(today.getTime() - 86400000*1).toISOString(), dueDate: d(-1), subtasks: [], discussWith: [] },
+      { id: 4, title: 'Build Metrics Dashboard', colId: 'inprogress', labels: ['Frontend'], category: 'Feature', description: 'Show task completion over the last 7 days.', done: false, dueDate: d(0), priority: 3, subtasks: [{text: 'Chart CSS layout', done: true}, {text: 'Data aggregation logic', done: false}], discussWith: ['Akul', 'Alice'] },
+      { id: 5, title: 'Review PR for User Auth', colId: 'todo', labels: ['Backend'], category: 'Review', description: '', done: false, dueDate: d(1), subtasks: [], discussWith: [] },
+      { id: 6, title: 'Update dependencies', colId: 'todo', labels: [], category: 'Maintenance', description: 'Bump npm packages to latest versions.', done: false, dueDate: d(-1), priority: 1, subtasks: [], discussWith: [] },
+      { id: 7, title: 'Daily standup notes', colId: 'todo', labels: [], category: 'Routine', description: '', done: false, dueDate: d(0), recurrence: 'daily', subtasks: [], discussWith: [] },
+      { id: 8, title: 'Design new landing page', colId: 'backlog', labels: ['Design'], category: 'UX', description: 'Create Figma mocks for the new hero section.', done: false, dueDate: d(7), subtasks: [], discussWith: [] }
+    ]
+  };
 })();
 if (!state.labelArchived) state.labelArchived = {};
 let activeId = null, dragId = null, saveTimer = null, showCompleted = false;
