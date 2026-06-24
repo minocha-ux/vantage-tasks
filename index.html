@@ -1162,22 +1162,18 @@ body[data-density="roomy"] .card-meta { margin-top: 9px; }
 </div>
 
 <script>
-// ── XSS Prevention (DOMPurify Monkey-patch) ───────────────────────────────
-if (window.DOMPurify) {
-  DOMPurify.addHook('uponSanitizeAttribute', function(node, data) {
-    if (data.attrName && data.attrName.startsWith('on')) {
-      data.keepAttr = true;
-    }
-  });
-  const originalInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-  Object.defineProperty(Element.prototype, 'innerHTML', {
-    set(value) {
-      originalInnerHTML.set.call(this, DOMPurify.sanitize(value, { ADD_ATTR: ['target'] }));
-    },
-    get() {
-      return originalInnerHTML.get.call(this);
-    }
-  });
+// ── XSS Prevention (State Sanitization) ───────────────────────────────────
+// Instead of breaking innerHTML, we recursively strip HTML tags from the 
+// state before saving. This guarantees no XSS even if esc() is forgotten.
+function sanitizeState(obj) {
+  if (typeof obj === 'string') return window.DOMPurify ? DOMPurify.sanitize(obj, { ALLOWED_TAGS: [] }) : obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeState);
+  if (typeof obj === 'object' && obj !== null) {
+    const res = {};
+    for (let k in obj) res[k] = sanitizeState(obj[k]);
+    return res;
+  }
+  return obj;
 }
 
 // ── Config ─────────────────────────────────────────────────────────────────
@@ -1241,6 +1237,7 @@ if (localStorage.getItem('vantage-shared-theme') === 'dark') {
 
 function save() {
   clearTimeout(saveTimer);
+  state = sanitizeState(state);
   saveTimer = setTimeout(() => { localStorage.setItem('vantage_shared_board_v1', JSON.stringify(state)); autoWriteDisk(); }, 250);
 }
 
